@@ -24,7 +24,9 @@ const InputPanel = ({
   const industries = [
     'B2B SaaS', 'HealthTech', 'FinTech', 'ClimateTech / CleanTech', 
     'E-commerce / D2C', 'EdTech', 'AI / Machine Learning', 
-    'PropTech', 'Logistics / Supply Chain', 'Creator Economy', 'Other'
+    'PropTech', 'Logistics / Supply Chain', 'Creator Economy',
+    'HealthTech / IoT', 'ClimateTech / B2B SaaS', 'FoodTech / D2C E-commerce',
+    'Other'
   ];
 
   const handleInputChange = (field, value) => {
@@ -32,10 +34,12 @@ const InputPanel = ({
   };
 
   const loadSample = (sample) => {
+    const isStandard = industries.includes(sample.industry);
     setInputs({
       name: sample.name,
       idea: sample.idea,
-      industry: sample.industry,
+      industry: isStandard ? sample.industry : 'Other',
+      customIndustry: isStandard ? '' : sample.industry,
       targetAudience: sample.targetAudience,
       region: sample.region
     });

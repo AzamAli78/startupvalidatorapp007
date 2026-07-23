@@ -44,7 +44,11 @@ const ReportView = ({ report }) => {
 
   // Helper to ensure we always have an array to prevent React crashes
   const safeArray = (arr) => {
-    return Array.isArray(arr) ? arr : [];
+    if (Array.isArray(arr)) return arr;
+    if (typeof arr === 'string' && arr.trim() !== '') {
+      return arr.split(',').map(s => s.trim()).filter(Boolean);
+    }
+    return [];
   };
 
   useEffect(() => {
@@ -84,9 +88,17 @@ const ReportView = ({ report }) => {
     window.print();
   };
 
+  const parseNumericScore = (val) => {
+    if (typeof val === 'number') return val;
+    if (!val) return 0;
+    const match = String(val).match(/\d+/);
+    return match ? parseInt(match[0], 10) : 0;
+  };
+
   // Helper to draw circular gauges
   const ScoreGauge = ({ score = 0, size = 120, strokeWidth = 8, label = 'Score' }) => {
-    const normalizedScore = isNaN(score) ? 0 : Math.min(100, Math.max(0, score));
+    const parsedScore = parseNumericScore(score);
+    const normalizedScore = isNaN(parsedScore) ? 0 : Math.min(100, Math.max(0, parsedScore));
     const radius = (size - strokeWidth) / 2;
     const circumference = radius * 2 * Math.PI;
     const offset = circumference - (normalizedScore / 100) * circumference;
@@ -219,10 +231,10 @@ const ReportView = ({ report }) => {
               Strategic Evaluation Points
             </h4>
             <ul className="check-list">
-              {safeArray(report.finalValidation?.justificationPoints).map((point, index) => (
+              {safeArray(report.finalValidation?.justificationPoints || report.finalValidation?.justificationPoint).map((point, index) => (
                 <li key={index}>{point}</li>
               ))}
-              {safeArray(report.finalValidation?.justificationPoints).length === 0 && (
+              {safeArray(report.finalValidation?.justificationPoints || report.finalValidation?.justificationPoint).length === 0 && (
                 <li>No justification points provided.</li>
               )}
             </ul>
@@ -377,10 +389,10 @@ const ReportView = ({ report }) => {
             <div className="comp-card">
               <div className="comp-title">Direct Competitors</div>
               <div className="comp-list">
-                {safeArray(report.competitorAnalysis?.directCompetitors).map((comp, i) => (
+                {safeArray(report.competitorAnalysis?.directCompetitors || report.competitorAnalysis?.directCompetitor).map((comp, i) => (
                   <span key={i} className="comp-pill">{comp}</span>
                 ))}
-                {safeArray(report.competitorAnalysis?.directCompetitors).length === 0 && (
+                {safeArray(report.competitorAnalysis?.directCompetitors || report.competitorAnalysis?.directCompetitor).length === 0 && (
                   <span className="comp-pill">None identified</span>
                 )}
               </div>
@@ -389,10 +401,10 @@ const ReportView = ({ report }) => {
             <div className="comp-card">
               <div className="comp-title">Indirect Competitors / Alternatives</div>
               <div className="comp-list">
-                {safeArray(report.competitorAnalysis?.indirectCompetitors).map((comp, i) => (
+                {safeArray(report.competitorAnalysis?.indirectCompetitors || report.competitorAnalysis?.indirectCompetitor).map((comp, i) => (
                   <span key={i} className="comp-pill">{comp}</span>
                 ))}
-                {safeArray(report.competitorAnalysis?.indirectCompetitors).length === 0 && (
+                {safeArray(report.competitorAnalysis?.indirectCompetitors || report.competitorAnalysis?.indirectCompetitor).length === 0 && (
                   <span className="comp-pill">None identified</span>
                 )}
               </div>
@@ -492,13 +504,13 @@ const ReportView = ({ report }) => {
               <div>
                 <strong>AI Integration Opportunities:</strong>
                 <div className="tech-badges-list">
-                  {safeArray(report.technicalFeasibility?.aiOpportunities).map((opp, i) => (
+                  {safeArray(report.technicalFeasibility?.aiOpportunities || report.technicalFeasibility?.aiOpportunity).map((opp, i) => (
                     <span key={i} className="tech-pill" style={{ background: 'var(--secondary-glow)', borderColor: 'rgba(14, 165, 233, 0.3)', color: 'var(--secondary)' }}>
                       <Sparkles size={11} style={{ marginRight: '0.25rem', display: 'inline' }} />
                       {opp}
                     </span>
                   ))}
-                  {safeArray(report.technicalFeasibility?.aiOpportunities).length === 0 && (
+                  {safeArray(report.technicalFeasibility?.aiOpportunities || report.technicalFeasibility?.aiOpportunity).length === 0 && (
                     <span className="tech-pill">None identified</span>
                   )}
                 </div>
@@ -545,12 +557,17 @@ const ReportView = ({ report }) => {
               <div className="fin-title">Initial Budget Allocation</div>
               <table className="cost-table">
                 <tbody>
-                  {safeArray(report.financialValidation?.majorCostCategories).map((item, i) => (
-                    <tr key={i}>
-                      <td>{item.category}</td>
-                      <td style={{ textAlign: 'right', fontWeight: 600, color: 'var(--text-primary)' }}>{item.amount}</td>
-                    </tr>
-                  ))}
+                  {safeArray(report.financialValidation?.majorCostCategories).map((item, i) => {
+                    const isObject = item && typeof item === 'object';
+                    const category = isObject ? (item.category || item.name || 'N/A') : String(item);
+                    const amount = isObject ? (item.amount || item.percentage || '') : '';
+                    return (
+                      <tr key={i}>
+                        <td>{category}</td>
+                        <td style={{ textAlign: 'right', fontWeight: 600, color: 'var(--text-primary)' }}>{amount}</td>
+                      </tr>
+                    );
+                  })}
                   {safeArray(report.financialValidation?.majorCostCategories).length === 0 && (
                     <tr>
                       <td colSpan="2">No breakdowns provided.</td>
@@ -566,7 +583,7 @@ const ReportView = ({ report }) => {
                 {report.financialValidation?.revenuePotential || 'N/A'}
               </div>
               <div className="fin-desc" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Models: {safeArray(report.financialValidation?.monetizationModels).join(', ') || 'N/A'}
+                Models: {safeArray(report.financialValidation?.monetizationModels || report.financialValidation?.monetizationModel).join(', ') || 'N/A'}
               </div>
             </div>
           </div>
@@ -602,23 +619,31 @@ const ReportView = ({ report }) => {
                 </tr>
               </thead>
               <tbody>
-                {safeArray(report.riskAnalysis).map((risk, index) => (
-                  <tr key={index}>
-                    <td className="risk-type">{risk.riskType || 'N/A'}</td>
-                    <td>{risk.description || 'N/A'}</td>
-                    <td>
-                      <span className={`risk-badge ${String(risk.likelihood || 'Low').toLowerCase()}`}>
-                        {risk.likelihood || 'Low'}
-                      </span>
-                    </td>
-                    <td>
-                      <span className={`risk-badge ${String(risk.impact || 'Low').toLowerCase()}`}>
-                        {risk.impact || 'Low'}
-                      </span>
-                    </td>
-                    <td style={{ fontSize: '0.85rem', color: 'var(--text-primary)' }}>{risk.mitigation || 'N/A'}</td>
-                  </tr>
-                ))}
+                 {safeArray(report.riskAnalysis).map((risk, index) => {
+                   const isObject = risk && typeof risk === 'object';
+                   const riskType = isObject ? (risk.riskType || risk.category || 'N/A') : 'General Risk';
+                   const description = isObject ? (risk.description || risk.details || String(risk)) : String(risk);
+                   const likelihood = isObject ? (risk.likelihood || 'Medium') : 'Medium';
+                   const impact = isObject ? (risk.impact || 'Medium') : 'Medium';
+                   const mitigation = isObject ? (risk.mitigation || risk.mitigationStrategy || 'N/A') : 'N/A';
+                   return (
+                     <tr key={index}>
+                       <td className="risk-type">{riskType}</td>
+                       <td>{description}</td>
+                       <td>
+                         <span className={`risk-badge ${String(likelihood).toLowerCase()}`}>
+                           {likelihood}
+                         </span>
+                       </td>
+                       <td>
+                         <span className={`risk-badge ${String(impact).toLowerCase()}`}>
+                           {impact}
+                         </span>
+                       </td>
+                       <td style={{ fontSize: '0.85rem', color: 'var(--text-primary)' }}>{mitigation}</td>
+                     </tr>
+                   );
+                 })}
                 {safeArray(report.riskAnalysis).length === 0 && (
                   <tr>
                     <td colSpan="5" style={{ textAlign: 'center' }}>No risks identified.</td>
@@ -643,10 +668,10 @@ const ReportView = ({ report }) => {
                 <span>Strengths</span>
               </div>
               <ul className="swot-list">
-                {safeArray(report.swot?.strengths).map((item, idx) => (
+                {safeArray(report.swot?.strengths || report.swot?.strength).map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
-                {safeArray(report.swot?.strengths).length === 0 && <li>None listed</li>}
+                {safeArray(report.swot?.strengths || report.swot?.strength).length === 0 && <li>None listed</li>}
               </ul>
             </div>
 
@@ -656,10 +681,10 @@ const ReportView = ({ report }) => {
                 <span>Weaknesses</span>
               </div>
               <ul className="swot-list">
-                {safeArray(report.swot?.weaknesses).map((item, idx) => (
+                {safeArray(report.swot?.weaknesses || report.swot?.weakness).map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
-                {safeArray(report.swot?.weaknesses).length === 0 && <li>None listed</li>}
+                {safeArray(report.swot?.weaknesses || report.swot?.weakness).length === 0 && <li>None listed</li>}
               </ul>
             </div>
 
@@ -669,10 +694,10 @@ const ReportView = ({ report }) => {
                 <span>Opportunities</span>
               </div>
               <ul className="swot-list">
-                {safeArray(report.swot?.opportunities).map((item, idx) => (
+                {safeArray(report.swot?.opportunities || report.swot?.opportunity).map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
-                {safeArray(report.swot?.opportunities).length === 0 && <li>None listed</li>}
+                {safeArray(report.swot?.opportunities || report.swot?.opportunity).length === 0 && <li>None listed</li>}
               </ul>
             </div>
 
@@ -682,10 +707,10 @@ const ReportView = ({ report }) => {
                 <span>Threats</span>
               </div>
               <ul className="swot-list">
-                {safeArray(report.swot?.threats).map((item, idx) => (
+                {safeArray(report.swot?.threats || report.swot?.threat).map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
-                {safeArray(report.swot?.threats).length === 0 && <li>None listed</li>}
+                {safeArray(report.swot?.threats || report.swot?.threat).length === 0 && <li>None listed</li>}
               </ul>
             </div>
           </div>
@@ -728,7 +753,7 @@ const ReportView = ({ report }) => {
               <div className="bmc-cell-title" style={{ color: 'var(--primary-light)' }}>
                 <Sparkles size={12} /> Value Propositions
               </div>
-              <div className="bmc-cell-content" style={{ fontWeight: 500 }}>{report.businessModelCanvas?.valuePropositions || 'N/A'}</div>
+              <div className="bmc-cell-content" style={{ fontWeight: 500 }}>{report.businessModelCanvas?.valuePropositions || report.businessModelCanvas?.valueProposition || 'N/A'}</div>
             </div>
 
             {/* Customer Relationships */}
@@ -798,7 +823,7 @@ const ReportView = ({ report }) => {
               <span className="gtm-step-num">Acquisition</span>
               <span className="gtm-card-title">Launch & Acquisition</span>
               <span className="gtm-card-text">
-                <strong>Marketing Channels:</strong> {safeArray(report.gtmStrategy?.marketingChannels).join(', ') || 'N/A'}
+                <strong>Marketing Channels:</strong> {safeArray(report.gtmStrategy?.marketingChannels || report.gtmStrategy?.marketingChannel).join(', ') || 'N/A'}
                 <br /><br />
                 <strong>Acquisition Path:</strong> {report.gtmStrategy?.customerAcquisition || 'N/A'}
               </span>
@@ -834,10 +859,10 @@ const ReportView = ({ report }) => {
                 <AlertTriangle size={15} /> Primary Investor Concerns
               </h4>
               <ul className="bullet-list">
-                {safeArray(report.fundingReadiness?.investorConcerns).map((concern, idx) => (
+                {safeArray(report.fundingReadiness?.investorConcerns || report.fundingReadiness?.investorConcern).map((concern, idx) => (
                   <li key={idx}>{concern}</li>
                 ))}
-                {safeArray(report.fundingReadiness?.investorConcerns).length === 0 && <li>None listed</li>}
+                {safeArray(report.fundingReadiness?.investorConcerns || report.fundingReadiness?.investorConcern).length === 0 && <li>None listed</li>}
               </ul>
             </div>
 
@@ -846,10 +871,10 @@ const ReportView = ({ report }) => {
                 <CheckCircle size={15} /> Actionable Milestones Before Raising
               </h4>
               <ul className="bullet-list">
-                {safeArray(report.fundingReadiness?.recommendations).map((rec, idx) => (
+                {safeArray(report.fundingReadiness?.recommendations || report.fundingReadiness?.recommendation).map((rec, idx) => (
                   <li key={idx} style={{ color: 'var(--text-primary)' }}>{rec}</li>
                 ))}
-                {safeArray(report.fundingReadiness?.recommendations).length === 0 && <li>None listed</li>}
+                {safeArray(report.fundingReadiness?.recommendations || report.fundingReadiness?.recommendation).length === 0 && <li>None listed</li>}
               </ul>
             </div>
           </div>

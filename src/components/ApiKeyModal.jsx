@@ -1,9 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Key, Eye, EyeOff, X, ExternalLink } from 'lucide-react';
 
 const ApiKeyModal = ({ isOpen, onClose, onSave, currentKey }) => {
   const [keyInput, setKeyInput] = useState(currentKey || '');
   const [showKey, setShowKey] = useState(false);
+
+  useEffect(() => {
+    setKeyInput(currentKey || '');
+  }, [currentKey]);
 
   if (!isOpen) return null;
 
