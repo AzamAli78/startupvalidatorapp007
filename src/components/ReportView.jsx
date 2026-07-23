@@ -19,7 +19,8 @@ import {
   Layers,
   ArrowRight,
   Sparkles,
-  Users
+  Users,
+  Download
 } from 'lucide-react';
 
 const ReportView = ({ report }) => {
@@ -188,9 +189,9 @@ const ReportView = ({ report }) => {
               <Copy size={14} />
               {copied ? 'Copied JSON!' : 'Copy JSON'}
             </button>
-            <button className="btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }} onClick={handlePrint}>
-              <Printer size={14} />
-              Print Report
+            <button className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', width: 'auto', marginTop: 0, padding: '0.6rem 1.1rem', fontSize: '0.88rem' }} onClick={handlePrint}>
+              <Download size={14} />
+              Download PDF
             </button>
           </div>
         </div>

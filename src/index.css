@@ -1207,31 +1207,58 @@ textarea.form-input {
 
 /* Printing styles for reports */
 @media print {
-  body {
-    background: white;
-    color: black;
+  :root {
+    --bg-darkest: #ffffff;
+    --bg-darker: #ffffff;
+    --bg-card: #ffffff;
+    --text-primary: #0f172a; /* Slate 900 */
+    --text-secondary: #334155; /* Slate 700 */
+    --text-muted: #64748b;
+    --border-light: #e2e8f0; /* Slate 200 */
+    --primary-glow: rgba(99, 102, 241, 0.05);
+    --secondary-glow: rgba(14, 165, 233, 0.05);
   }
+
+  body {
+    background: white !important;
+    color: #0f172a !important;
+  }
+  
+  .glass-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: none !important;
+    color: #0f172a !important;
+  }
+
+  .gradient-text {
+    background: none !important;
+    -webkit-background-clip: initial !important;
+    -webkit-text-fill-color: var(--primary) !important;
+    color: var(--primary) !important;
+  }
+
   .app-header, .toc-bar, .api-key-badge, .btn-primary, .samples-container, .dashboard-grid > div:first-child, .report-actions {
     display: none !important;
   }
+  
   .dashboard-grid {
     grid-template-columns: 1fr !important;
   }
-  .glass-card {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-  }
+  
   .bmc-grid {
     grid-template-columns: repeat(5, 1fr) !important;
     page-break-inside: avoid;
   }
+  
   .swot-grid {
     grid-template-columns: 1fr 1fr !important;
     page-break-inside: avoid;
   }
+  
   .report-section {
     page-break-inside: avoid;
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding-bottom: 2rem !important;
   }
 }
